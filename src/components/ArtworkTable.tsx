@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { fetchArtworks } from "../services/api";
 import type { Artwork } from "../types/artwork";
-import { DataTable, type DataTableSelectionMultipleChangeEvent } from "primereact/datatable";
+import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Button } from "primereact/button";
 import { OverlayPanel } from "primereact/overlaypanel";
@@ -15,7 +15,7 @@ function ArtworkTable() {
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [totalRecords, setTotalRecords] = useState(0);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-    const [selectedRows, setSelectedRows] = useState<unknown[]>([]);
+    const [selectedRows, setSelectedRows] = useState<any[]>([]);
     const [selectCount, setSelectCount] = useState<number | null>(null);
     const op = useRef<OverlayPanel>(null);
 
@@ -85,15 +85,20 @@ function ArtworkTable() {
                 }}
                 dataKey="id"
                 selection={selectedRows}
-                onSelectionChange={(e: DataTableSelectionMultipleChangeEvent<Artwork[]>) => {
-                    const rows = e.value;
+                selectionMode="multiple"
+                onSelectionChange={(e: any) => {
+                    const rows = e.value as Artwork[];   // ⭐ only important fix
+
                     const newIds = new Set(selectedIds);
-                    rows.forEach(row => newIds.add(row.id));
-                    artworks.forEach(row => {
-                        if (!rows.some(r => r.id === row.id)) {
+
+                    rows.forEach((row) => newIds.add(row.id));
+
+                    artworks.forEach((row) => {
+                        if (!rows.some((r) => r.id === row.id)) {
                             newIds.delete(row.id);
                         }
                     });
+
                     setSelectedIds(newIds);
                 }}
             >
